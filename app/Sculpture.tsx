@@ -5,29 +5,24 @@ import { Rotate3D, Pause, Play, RotateCcw } from "lucide-react";
 // Depth landmarks are in the reference's 320 x 400 coordinate space.
 // Each entry controls a local volume (cx, cy, rx, ry, relief).
 const landmarks = [
-  [131, 84, 88, 71, 47],
-  [195, 80, 74, 65, 23],
-  [82, 60, 48, 46, 22],
-  [101, 114, 57, 27, 14],
-  [133, 110, 27, 11, 10],
-  [73, 113, 17, 9, 8],
-  [107, 125, 24, 10, -9],
-  [69, 126, 11, 9, -6],
-  [89, 132, 10, 24, 16],
-  [75, 146, 14, 12, 24],
-  [97, 147, 9, 7, 5],
-  [129, 150, 31, 24, 16],
-  [89, 167, 25, 12, 13],
-  [94, 177, 22, 8, 8],
-  [102, 197, 27, 18, 19],
-  [151, 192, 36, 21, 5],
-  [204, 149, 15, 23, 12],
-  [202, 143, 8, 13, -6],
-  [128, 243, 20, 56, 9],
-  [171, 239, 13, 43, 9],
-  [122, 299, 70, 34, 14],
-  [64, 309, 48, 16, 7],
-  [222, 325, 59, 17, 8],
+  [129, 72, 85, 65, 39],
+  [179, 65, 52, 47, 22],
+  [84, 83, 43, 39, 17],
+  [166, 116, 64, 37, 14],
+  [138, 137, 27, 13, 9],
+  [195, 127, 21, 12, 9],
+  [140, 154, 26, 12, -3],
+  [197, 142, 21, 10, -3],
+  [171, 156, 12, 26, 13],
+  [174, 177, 15, 12, 20],
+  [132, 179, 26, 22, 11],
+  [205, 168, 19, 20, 9],
+  [177, 201, 27, 13, 11],
+  [176, 227, 32, 19, 20],
+  [86, 182, 14, 24, 7],
+  [161, 263, 44, 56, 12],
+  [96, 308, 41, 23, 14],
+  [228, 300, 39, 21, 13],
 ];
 function relief(x: number, y: number) {
   const ellipsoid = (
@@ -39,10 +34,10 @@ function relief(x: number, y: number) {
   ) =>
     h * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2));
   let z = Math.max(
-    ellipsoid(157, 107, 133, 106, 50),
-    ellipsoid(134, 151, 82, 75, 73),
-    ellipsoid(160, 238, 72, 111, 46),
-    ellipsoid(152, 333, 163, 62, 43),
+    ellipsoid(143, 115, 106, 110, 63),
+    ellipsoid(161, 161, 83, 91, 74),
+    ellipsoid(162, 251, 65, 110, 50),
+    ellipsoid(160, 336, 174, 79, 46),
   );
   for (const [cx, cy, rx, ry, h] of landmarks) {
     const q = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
@@ -120,7 +115,7 @@ export default function Sculpture() {
       dirty = true,
       disposed = false;
     const image = new Image();
-    image.src = "/portrait.webp";
+    image.src = "/mahasuf.webp";
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       last = 0;
@@ -220,12 +215,12 @@ export default function Sculpture() {
     <div className="scene">
       <div className="dust" />
       <div className="portraitStage">
-        <img src="/portrait.webp" alt="" fetchPriority="high" />
+        <img src="/mahasuf.webp" alt="" fetchPriority="high" />
         <canvas
           ref={ref}
           tabIndex={0}
           role="img"
-          aria-label="Blue 3D particle portrait of David. Drag or use arrow keys to rotate."
+          aria-label="Blue 3D particle portrait of Mohamed Mahasuf Wazeed. Drag or use arrow keys to rotate."
           onKeyDown={(e) => {
             const s = state.current;
             if (e.key.startsWith("Arrow")) {

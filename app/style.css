@@ -1028,3 +1028,17 @@ article:hover .art {
     bottom: 0;
   }
 }
+.bioPhoto img {
+  display: block;
+  width: min(100%, 350px);
+  border-radius: 20px;
+  margin-top: 32px;
+  border: 1px solid var(--edge);
+  box-shadow: 0 14px 45px #2349f21c;
+}
+@media (max-width: 900px) {
+  .bioPhoto img {
+    margin: 0 0 28px;
+    width: min(100%, 330px);
+  }
+}

@@ -641,7 +641,20 @@ export default function Page() {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            <h2>{title}</h2>
+            {id === "about" ? (
+              <div className="bioPhoto">
+                <h2>{title}</h2>
+                <img
+                  src="/profile.jpg"
+                  alt="Mohamed Mahasuf Wazeed"
+                  width="400"
+                  height="400"
+                  loading="lazy"
+                />
+              </div>
+            ) : (
+              <h2>{title}</h2>
+            )}
             {content}
           </motion.section>
         ))}
