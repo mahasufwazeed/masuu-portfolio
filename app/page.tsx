@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import Preview from "./Preview";
 import Sculpture from "./Sculpture";
 import { motion, MotionConfig } from "framer-motion";
 import {
@@ -21,13 +22,9 @@ import {
   GraduationCap,
   Copy,
   Check,
-  Heart,
-  Workflow,
-  Recycle,
-  Headset,
-  Aperture,
-  Terminal,
   LockKeyhole,
+  ZoomIn,
+  ZoomOut,
   Globe,
 } from "lucide-react";
 import { github, linkedin, email, projects, skills, timeline } from "./data";
@@ -251,26 +248,8 @@ function Tags({ tags }: { tags: string[] }) {
     </div>
   );
 }
-function Cover({ index }: { index: number }) {
-  const Icon = [Workflow, Heart, Recycle, Headset, Aperture, Terminal][
-    index - 4
-  ];
-  return (
-    <div className="emblem" aria-hidden="true">
-      {Array.from({ length: 8 }, (_, n) => (
-        <div
-          key={n}
-          style={{
-            transform:
-              "translateY(" + -n * 4 + "px) rotateX(55deg) rotateZ(-45deg)",
-          }}
-        />
-      ))}
-      <Icon />
-    </div>
-  );
-}
 function Work() {
+  const [zoom, setZoom] = useState(false);
   const [filter, choose] = useState("All");
 
   const dialog = useRef<HTMLDialogElement>(null),
@@ -315,20 +294,10 @@ function Work() {
                 onClick={() => {
                   set(i);
                   dialog.current?.showModal();
+                  dialog.current?.scrollTo(0, 0);
                 }}
               >
-                <div className={"art art" + i}>
-                  {project.shot ? (
-                    <img
-                      loading="lazy"
-                      src={project.shot}
-                      alt={project.name + " application screenshot"}
-                    />
-                  ) : (
-                    <Cover index={i} />
-                  )}
-                  <span>View project</span>
-                </div>
+                <Preview index={i} />
                 <div className="flex justify-between items-center mt-5">
                   <h3>{project.name}</h3>
                   <Plus />
@@ -343,6 +312,7 @@ function Work() {
       </div>
       <dialog
         ref={dialog}
+        onClose={() => setZoom(false)}
         aria-labelledby="project"
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current.close();
@@ -357,6 +327,22 @@ function Work() {
             <X />
           </button>
           <h3 id="project">{p.name}</h3>
+          <div className="zoomTools">
+            <button aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
+              {zoom ? <ZoomOut size={18} /> : <ZoomIn size={18} />}
+              {zoom ? "Fit preview" : "Zoom in"}
+            </button>
+            {zoom && <span>Scroll to explore</span>}
+          </div>
+          <div
+            key={id}
+            className={zoom ? "previewPane zoomed" : "previewPane"}
+            tabIndex={zoom ? 0 : undefined}
+            aria-label={p.name + " preview"}
+            role="region"
+          >
+            <Preview index={id} large />
+          </div>
           <p>{p.problem}</p>
           <p>{p.solution}</p>
           <Tags tags={p.stack} />
