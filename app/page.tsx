@@ -27,6 +27,11 @@ import {
   ZoomIn,
   ZoomOut,
   Globe,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
 } from "lucide-react";
 import { github, linkedin, email, projects, skills } from "./data";
 
@@ -220,21 +225,165 @@ function Hero() {
   );
 }
 function Skills() {
+  const [active, setActive] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [hovering, setHovering] = useState(false);
+  const icons = [CodeXml, Server, Database, BrainCircuit, Cloud];
+  const accents = ["#5385ff", "#22c55e", "#a855f7", "#f59e0b", "#06b6d4"];
+  const total = skills.length;
+
+  useEffect(() => {
+    if (!auto || hovering) return;
+    const t = setInterval(() => {
+      setActive((a) => (a + 1) % total);
+    }, 4500);
+    return () => clearInterval(t);
+  }, [auto, hovering, total]);
+
+  const tilt = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty("--rx", `${((0.5 - y) * 10).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${((x - 0.5) * 10).toFixed(2)}deg`);
+  };
+  const resetTilt = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+  };
+
   return (
-    <div className="accordion">
-      {skills.map(([name, ...items], i) => {
-        const Icon = [CodeXml, Server, Database, BrainCircuit, Cloud][i];
-        return (
-          <details key={name} open={i === 0}>
-            <summary>
-              <Icon />
-              {name}
-              <Plus className="ml-auto" />
-            </summary>
-            <Tags tags={items} />
-          </details>
-        );
-      })}
+    <div
+      className="skillsShowcase"
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
+    >
+      <div className="skillTabs" role="tablist" aria-label="Skill categories">
+        {skills.map(([name, ...items], i) => {
+          const Icon = icons[i];
+          const isCurrent = i === active;
+          return (
+            <button
+              key={name}
+              type="button"
+              role="tab"
+              aria-selected={isCurrent}
+              className={isCurrent ? "skillTab isCurrent" : "skillTab"}
+              style={{ "--accent": accents[i] } as React.CSSProperties}
+              onClick={() => setActive(i)}
+            >
+              <Icon size={15} />
+              <span>{name}</span>
+              <small>{items.length}</small>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="skillDeck">
+        {skills.map(([name, ...items], i) => {
+          const Icon = icons[i];
+          const depth = (i - active + total) % total;
+          const isFront = depth === 0;
+          const visible = depth <= 3;
+          return (
+            <div
+              key={name}
+              className={isFront ? "skillCard isFront" : "skillCard"}
+              aria-hidden={!isFront}
+              style={
+                {
+                  "--accent": accents[i],
+                  "--depth": depth,
+                  zIndex: total - depth,
+                  opacity: visible ? (isFront ? 1 : Math.max(0.25, 1 - depth * 0.25)) : 0,
+                  pointerEvents: visible ? "auto" : "none",
+                } as React.CSSProperties
+              }
+              onClick={() => {
+                if (!isFront) setActive(i);
+              }}
+              onMouseMove={(e) => {
+                if (isFront) tilt(e);
+              }}
+              onMouseLeave={(e) => {
+                if (isFront) resetTilt(e);
+              }}
+            >
+              <div className="skillCardHead">
+                <span className="skillIcon">
+                  <Icon size={20} />
+                </span>
+                <div>
+                  <h3>{name}</h3>
+                  <span className="skillCount">
+                    {String(items.length).padStart(2, "0")} technologies
+                  </span>
+                </div>
+                <span className="skillIndex">
+                  {String(i + 1).padStart(2, "0")} /{" "}
+                  {String(total).padStart(2, "0")}
+                </span>
+              </div>
+              <div className="skillChips">
+                {items.map((item, idx) => (
+                  <span
+                    className="skillChip"
+                    key={item}
+                    style={{ "--i": idx } as React.CSSProperties}
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="skillControls">
+        <div className="deckNav">
+          <button
+            type="button"
+            className="deckBtn"
+            aria-label="Previous skill category"
+            onClick={() => setActive((a) => (a - 1 + total) % total)}
+          >
+            <ChevronLeft size={17} />
+          </button>
+          <button
+            type="button"
+            className="deckBtn"
+            aria-label={auto ? "Pause skill slideshow" : "Play skill slideshow"}
+            onClick={() => setAuto((v) => !v)}
+          >
+            {auto ? <Pause size={14} /> : <Play size={14} />}
+          </button>
+          <button
+            type="button"
+            className="deckBtn"
+            aria-label="Next skill category"
+            onClick={() => setActive((a) => (a + 1) % total)}
+          >
+            <ChevronRight size={17} />
+          </button>
+        </div>
+        <div className="deckDots" aria-hidden="true">
+          {skills.map(([name], i) => (
+            <button
+              key={name}
+              type="button"
+              tabIndex={-1}
+              className={i === active ? "deckDot isActive" : "deckDot"}
+              onClick={() => setActive(i)}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -252,15 +401,55 @@ function Tags({ tags }: { tags: string[] }) {
 function Work() {
   const [zoom, setZoom] = useState(false);
   const [filter, choose] = useState("All");
+  const [slide, setSlide] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [hovering, setHovering] = useState(false);
+  const dragX = useRef<number | null>(null);
 
   const dialog = useRef<HTMLDialogElement>(null),
     [id, set] = useState(0),
     p = projects[id];
+
+  const items = projects
+    .map((project, origIndex) => ({ project, origIndex }))
+    .filter(({ project }) => filter === "All" || project.kind === filter);
+  const total = items.length;
+  const active = total ? ((slide % total) + total) % total : 0;
+
+  const step = (delta: number) => {
+    if (total <= 1) return;
+    setSlide((s) => (s + delta + total) % total);
+  };
+
+  useEffect(() => {
+    if (!auto || hovering || total <= 1) return;
+    const t = setInterval(() => {
+      if (!dialog.current?.open) setSlide((s) => (s + 1) % total);
+    }, 5000);
+    return () => clearInterval(t);
+  }, [auto, hovering, total]);
+
+  const relativeOffset = (idx: number) => {
+    let diff = idx - active;
+    if (total > 2) {
+      if (diff > total / 2) diff -= total;
+      if (diff < -total / 2) diff += total;
+    }
+    return diff;
+  };
+
   return (
     <div>
       <div className="filters" role="group" aria-label="Project category">
         {["All", "AI", "Web", "Mobile", "Developer tools"].map((k) => (
-          <button key={k} aria-pressed={k === filter} onClick={() => choose(k)}>
+          <button
+            key={k}
+            aria-pressed={k === filter}
+            onClick={() => {
+              choose(k);
+              setSlide(0);
+            }}
+          >
             {k}{" "}
             <small>
               {projects.filter((p) => k === "All" || p.kind === k).length}
@@ -268,49 +457,152 @@ function Work() {
           </button>
         ))}
       </div>
-      <div className="grid md:grid-cols-2 gap-8">
-        {projects.map((project, i) =>
-          filter !== "All" && project.kind !== filter ? null : (
-            <article
-              key={project.name}
-              onPointerMove={(e) => {
-                if (e.pointerType !== "mouse") return;
-                const card = e.currentTarget,
-                  r = card.getBoundingClientRect();
-                card.style.setProperty(
-                  "--tilt",
-                  "rotateX(" +
-                    (0.5 - (e.clientY - r.top) / r.height) * 9 +
-                    "deg) rotateY(" +
-                    ((e.clientX - r.left) / r.width - 0.5) * 12 +
-                    "deg)",
-                );
-              }}
-              onPointerLeave={(e) =>
-                e.currentTarget.style.removeProperty("--tilt")
-              }
-            >
-              <button
-                className="block w-full text-left group"
-                onClick={() => {
-                  set(i);
-                  dialog.current?.showModal();
-                  dialog.current?.scrollTo(0, 0);
+
+      <div
+        className="projectStage"
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Featured projects 3D slideshow"
+        onMouseEnter={() => setHovering(true)}
+        onMouseLeave={() => setHovering(false)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") step(-1);
+          if (e.key === "ArrowRight") step(1);
+        }}
+        onPointerDown={(e) => {
+          if ((e.target as HTMLElement).closest("a, button")) return;
+          dragX.current = e.clientX;
+        }}
+        onPointerUp={(e) => {
+          if (dragX.current === null) return;
+          const dx = e.clientX - dragX.current;
+          dragX.current = null;
+          if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
+        }}
+      >
+        <div className="stageGlow" aria-hidden="true" />
+        <div className="stageTrack">
+          {items.map(({ project, origIndex }, idx) => {
+            const offset = relativeOffset(idx);
+            const abs = Math.abs(offset);
+            const isCenter = offset === 0;
+            const visible = abs <= 2;
+            return (
+              <article
+                key={project.name}
+                className={isCenter ? "slideCard isCenter" : "slideCard"}
+                data-offset={offset}
+                aria-hidden={!isCenter}
+                style={
+                  {
+                    "--offset": offset,
+                    "--abs": abs,
+                    zIndex: 10 - abs,
+                    opacity: visible ? (isCenter ? 1 : abs === 1 ? 0.68 : 0.28) : 0,
+                    pointerEvents: visible ? "auto" : "none",
+                  } as React.CSSProperties
+                }
+                onClick={(e) => {
+                  if (!isCenter) {
+                    e.preventDefault();
+                    setSlide(idx);
+                  }
                 }}
+                onPointerMove={(e) => {
+                  if (!isCenter || e.pointerType !== "mouse") return;
+                  const card = e.currentTarget,
+                    r = card.getBoundingClientRect();
+                  card.style.setProperty(
+                    "--tilt",
+                    "rotateX(" +
+                      (0.5 - (e.clientY - r.top) / r.height) * 8 +
+                      "deg) rotateY(" +
+                      ((e.clientX - r.left) / r.width - 0.5) * 10 +
+                      "deg)",
+                  );
+                }}
+                onPointerLeave={(e) =>
+                  e.currentTarget.style.removeProperty("--tilt")
+                }
               >
-                <Preview index={i} />
-                <div className="flex justify-between items-center mt-5">
-                  <h3>{project.name}</h3>
-                  <Plus />
-                </div>
-              </button>
-              <p>{project.category}</p>
-              <Tags tags={project.stack.slice(0, 3)} />
-              <Links project={project} />
-            </article>
-          ),
-        )}
+                <button
+                  className="block w-full text-left group"
+                  tabIndex={isCenter ? 0 : -1}
+                  onClick={(e) => {
+                    if (!isCenter) {
+                      e.stopPropagation();
+                      setSlide(idx);
+                      return;
+                    }
+                    set(origIndex);
+                    dialog.current?.showModal();
+                    dialog.current?.scrollTo(0, 0);
+                  }}
+                >
+                  <Preview index={origIndex} />
+                  <div className="flex justify-between items-center mt-5">
+                    <h3>{project.name}</h3>
+                    <Plus />
+                  </div>
+                </button>
+                <p>{project.category}</p>
+                <Tags tags={project.stack.slice(0, 3)} />
+                <Links project={project} />
+              </article>
+            );
+          })}
+        </div>
       </div>
+
+      {total > 1 && (
+        <div className="stageDeck">
+          <div className="deckNav">
+            <button
+              type="button"
+              className="deckBtn"
+              aria-label="Previous project"
+              onClick={() => step(-1)}
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              className="deckBtn"
+              aria-label={auto ? "Pause slideshow" : "Play slideshow"}
+              onClick={() => setAuto((v) => !v)}
+            >
+              {auto ? <Pause size={15} /> : <Play size={15} />}
+            </button>
+            <button
+              type="button"
+              className="deckBtn"
+              aria-label="Next project"
+              onClick={() => step(1)}
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+          <div className="deckDots" role="tablist" aria-label="Select project">
+            {items.map(({ project }, idx) => (
+              <button
+                key={project.name}
+                type="button"
+                role="tab"
+                aria-selected={idx === active}
+                aria-label={`Show ${project.name}`}
+                className={idx === active ? "deckDot isActive" : "deckDot"}
+                onClick={() => setSlide(idx)}
+              />
+            ))}
+          </div>
+          <span className="deckCount">
+            {String(active + 1).padStart(2, "0")} /{" "}
+            {String(total).padStart(2, "0")}
+          </span>
+        </div>
+      )}
+
       <dialog
         ref={dialog}
         onClose={() => setZoom(false)}
@@ -405,11 +697,16 @@ function Activity() {
   const counts = days.map(
     (day) => events.filter((date) => date === day).length,
   );
+  const peak = Math.max(...counts);
   if (!counts.some(Boolean)) return null;
   return (
     <div className="activity">
-      GitHub activity · last 28 days (UTC)
+      <div className="activityHead">
+        <span>GitHub activity · last 28 days (UTC)</span>
+        <span className="activityBadge">{events.length} events</span>
+      </div>
       <div
+        className="activityBars"
         role="img"
         aria-label={days
           .map((d, i) => d + " " + counts[i] + " events")
@@ -418,12 +715,19 @@ function Activity() {
         {days.map((d, i) => (
           <i
             key={d}
+            data-active={counts[i] > 0 ? "1" : "0"}
             title={d + " · " + counts[i] + " events"}
-            style={{ height: (counts[i] / Math.max(...counts)) * 100 + "%" }}
-          />
+            style={{ height: (counts[i] / peak) * 100 + "%" }}
+          >
+            <em aria-hidden="true">
+              {d.slice(5)} · {counts[i]}
+            </em>
+          </i>
         ))}
       </div>
-      Based on the latest {events.length} public events returned by GitHub.
+      <p className="activityNote">
+        Based on the latest {events.length} public events returned by GitHub.
+      </p>
     </div>
   );
 }
@@ -441,8 +745,24 @@ function Profiles() {
       })
       .catch(() => {});
   }, []);
+  const accents = ["#5385ff", "#388bff", "#f59e0b"];
+  const tilt = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty("--rx", `${((0.5 - y) * 14).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${((x - 0.5) * 14).toFixed(2)}deg`);
+  };
+  const resetTilt = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const el = e.currentTarget;
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+  };
   return (
-    <div className="grid md:grid-cols-3 gap-4">
+    <div className="profilesGrid grid md:grid-cols-3 gap-4">
       {profiles.map(([n, u, label], i) => (
         <a
           className="profile"
@@ -450,10 +770,22 @@ function Profiles() {
           href={u}
           target="_blank"
           rel="noreferrer"
+          style={{ "--accent": accents[i] } as React.CSSProperties}
+          onMouseMove={tilt}
+          onMouseLeave={resetTilt}
         >
-          <Brand name={n} />
+          <div className="profileHead">
+            <span className="profileIcon">
+              <Brand name={n} />
+            </span>
+            <ArrowUpRight
+              className="profileArrow"
+              size={18}
+              aria-hidden="true"
+            />
+          </div>
           <strong>{n}</strong>
-          <span>
+          <span className="profileMeta">
             {i === 0 && stats
               ? stats.public_repos +
                 " public repos · " +
@@ -469,9 +801,30 @@ function Profiles() {
 function Contact() {
   const [ready, set] = useState(false),
     [copied, copy] = useState(false);
+
+  const tilt = (e: React.MouseEvent<HTMLFormElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty("--rx", `${((0.5 - y) * 5).toFixed(2)}deg`);
+    el.style.setProperty("--ry", `${((x - 0.5) * 5).toFixed(2)}deg`);
+  };
+  const resetTilt = (e: React.MouseEvent<HTMLFormElement>) => {
+    const el = e.currentTarget;
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+  };
+
   return (
-    <section id="contact" className="wrap grid lg:grid-cols-2 gap-12">
-      <div>
+    <section id="contact" className="wrap contactSection grid lg:grid-cols-2 gap-12 items-center">
+      <div className="contactInfo">
+        <span className="contactBadge">
+          <i aria-hidden="true" />
+          Open to internships &amp; collaborations
+        </span>
         <h2>
           Have an Idea?
           <br />
@@ -481,9 +834,14 @@ function Contact() {
           I'm open to internships in full-stack development and AI, and
           collaborations with early-stage teams.
         </p>
-        <div className="flex flex-wrap gap-3 items-center">
+        <div className="contactEmailCard">
+          <span className="contactEmailIcon" aria-hidden="true">
+            <Mail size={18} />
+          </span>
           <a href={"mailto:" + email}>{email}</a>
           <button
+            type="button"
+            className={copied ? "copyBtn isCopied" : "copyBtn"}
             aria-label="Copy email address"
             onClick={async () => {
               try {
@@ -495,61 +853,92 @@ function Contact() {
               }
             }}
           >
-            {copied ? <Check size={17} /> : <Copy size={17} />}
+            {copied ? <Check size={16} /> : <Copy size={16} />}
+            <span>{copied ? "Copied" : "Copy"}</span>
           </button>
         </div>
-        <div className="links">
-          <a href={github}>GitHub</a>
-          <a href={linkedin}>LinkedIn</a>
+        <div className="contactSocials">
+          <a href={github} target="_blank" rel="noreferrer" className="socialPill">
+            <Brand name="GitHub" />
+            <span>GitHub</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+          <a href={linkedin} target="_blank" rel="noreferrer" className="socialPill">
+            <Brand name="LinkedIn" />
+            <span>LinkedIn</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
         </div>
       </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const data = new FormData(e.currentTarget);
-          const subject = encodeURIComponent(
-            "Portfolio inquiry from " + data.get("name"),
-          );
-          const body = encodeURIComponent(
-            data.get("message") +
-              "\n\n" +
-              data.get("name") +
-              "\n" +
-              data.get("email"),
-          );
-          location.href =
-            "mailto:" + email + "?subject=" + subject + "&body=" + body;
-          set(true);
-        }}
-      >
-        <label>
-          Your name
-          <input
-            name="name"
-            autoComplete="name"
-            maxLength={80}
-            required
-            pattern=".*\S.*"
-          />
-        </label>
-        <label>
-          Email address
-          <input name="email" type="email" autoComplete="email" required />
-        </label>
-        <label>
-          Message
-          <textarea name="message" rows={4} required maxLength={1000} />
-        </label>
-        <button className="btn primary">
-          <Mail size={18} />
-          Open email draft
-        </button>
-        <small role="status">
-          {ready
-            ? "Send the draft from your email app. If it didn’t open, use the email address shown here."
-            : "Review and send in your email app."}
-        </small>
-      </form>
+      <div className="contactFormWrap">
+        <form
+          className="contactFormCard"
+          onMouseMove={tilt}
+          onMouseLeave={resetTilt}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            const subject = encodeURIComponent(
+              "Portfolio inquiry from " + data.get("name"),
+            );
+            const body = encodeURIComponent(
+              data.get("message") +
+                "\n\n" +
+                data.get("name") +
+                "\n" +
+                data.get("email"),
+            );
+            location.href =
+              "mailto:" + email + "?subject=" + subject + "&body=" + body;
+            set(true);
+          }}
+        >
+          <div className="contactFormHead">
+            <span>Start a conversation</span>
+            <span className="contactFormPill">Direct mailto</span>
+          </div>
+          <label>
+            Your name
+            <input
+              name="name"
+              placeholder="Mohamed / Alex"
+              autoComplete="name"
+              maxLength={80}
+              required
+              pattern=".*\S.*"
+            />
+          </label>
+          <label>
+            Email address
+            <input
+              name="email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              required
+            />
+          </label>
+          <label>
+            Message
+            <textarea
+              name="message"
+              rows={4}
+              placeholder="Tell me about your idea, role, or project..."
+              required
+              maxLength={1000}
+            />
+          </label>
+          <button className="btn primary contactSubmit">
+            <Mail size={18} />
+            Open email draft
+          </button>
+          <small role="status">
+            {ready
+              ? "Send the draft from your email app. If it didn’t open, use the email address shown here."
+              : "Review and send in your email app."}
+          </small>
+        </form>
+      </div>
     </section>
   );
 }

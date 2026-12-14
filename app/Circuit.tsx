@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, SkipBack, SkipForward, Flag } from "lucide-react";
+import { Flag } from "lucide-react";
 import { timeline } from "./data";
 import "./circuit.css";
 
@@ -315,21 +315,6 @@ export default function Circuit() {
               <p>{desc}</p>
             </div>
           ))}
-        </div>
-        <div className="lapControls">
-          <button
-            aria-label="Previous stop"
-            onClick={() => move((active + 4) % 5, true, true)}
-          >
-            <SkipBack size={17} />
-          </button>
-          <button className="toggleLap" onClick={() => play(!playing)}>
-            {playing ? <Pause size={16} /> : <Play size={16} />}
-            {playing ? "Pause tour" : "Play tour"}
-          </button>
-          <button aria-label="Next stop" onClick={() => move((active + 1) % 5)}>
-            <SkipForward size={17} />
-          </button>
         </div>
       </div>
       <div className="printStops">

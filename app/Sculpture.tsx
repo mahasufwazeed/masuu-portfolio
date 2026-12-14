@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Rotate3D, Pause, Play, RotateCcw } from "lucide-react";
 
 // Depth landmarks are in the reference's 320 x 400 coordinate space.
 // Each entry controls a local volume (cx, cy, rx, ry, relief).
@@ -257,30 +256,6 @@ export default function Sculpture() {
           onPointerCancel={end}
           onLostPointerCapture={end}
         />
-      </div>
-      <div className="controls">
-        <Rotate3D size={17} />
-        Drag to rotate
-        <button
-          aria-label={paused ? "Play rotation" : "Pause rotation"}
-          onClick={() => {
-            const s = state.current;
-            s.tx = s.x;
-            s.ty = s.y;
-            pause(!paused);
-          }}
-        >
-          {paused ? <Play size={14} /> : <Pause size={14} />}
-        </button>
-        <button
-          aria-label="Center portrait"
-          onClick={() => {
-            state.current.tx = 0;
-            state.current.ty = 0;
-          }}
-        >
-          <RotateCcw size={14} />
-        </button>
       </div>
     </div>
   );
