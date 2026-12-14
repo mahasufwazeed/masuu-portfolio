@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import Sculpture from "./Sculpture";
 import { motion, MotionConfig } from "framer-motion";
 import {
   Sun,
@@ -20,7 +21,13 @@ import {
   GraduationCap,
   Copy,
   Check,
-  Stethoscope,
+  Heart,
+  Workflow,
+  Recycle,
+  Headset,
+  Aperture,
+  Terminal,
+  LockKeyhole,
   Globe,
 } from "lucide-react";
 import { github, linkedin, email, projects, skills, timeline } from "./data";
@@ -152,29 +159,7 @@ function LocalTime() {
 function Hero() {
   return (
     <section id="home" className="wrap">
-      <div
-        className="scene"
-        onPointerMove={(e) => {
-          let r = e.currentTarget.getBoundingClientRect();
-          e.currentTarget.style.setProperty(
-            "--x",
-            ((e.clientX - r.left) / r.width - 0.5) * 20 + "px",
-          );
-        }}
-        onPointerLeave={(e) => e.currentTarget.style.setProperty("--x", "0px")}
-      >
-        <div className="dust" />
-        <img
-          src="/portrait.webp"
-          alt="Blue point cloud sculpture, a portrait placeholder"
-          fetchPriority="high"
-        />
-        <div className="marks" aria-hidden="true">
-          {[1, 2, 3, 4].map((i) => (
-            <Plus key={i} size={17} strokeWidth={1.1} />
-          ))}
-        </div>
-      </div>
+      <Sculpture />
       <motion.div
         className="intro"
         initial={{ opacity: 0, y: 16 }}
@@ -266,46 +251,96 @@ function Tags({ tags }: { tags: string[] }) {
     </div>
   );
 }
+function Cover({ index }: { index: number }) {
+  const Icon = [Workflow, Heart, Recycle, Headset, Aperture, Terminal][
+    index - 4
+  ];
+  return (
+    <div className="emblem" aria-hidden="true">
+      {Array.from({ length: 8 }, (_, n) => (
+        <div
+          key={n}
+          style={{
+            transform:
+              "translateY(" + -n * 4 + "px) rotateX(55deg) rotateZ(-45deg)",
+          }}
+        />
+      ))}
+      <Icon />
+    </div>
+  );
+}
 function Work() {
+  const [filter, choose] = useState("All");
+
   const dialog = useRef<HTMLDialogElement>(null),
     [id, set] = useState(0),
     p = projects[id];
   return (
-    <div className="grid md:grid-cols-2 gap-8">
-      {projects.map((project, i) => (
-        <article key={project.name}>
-          <button
-            className="block w-full text-left group"
-            onClick={() => {
-              set(i);
-              dialog.current?.showModal();
-            }}
-          >
-            <div className={"art art" + i}>
-              {i < 3 ? (
-                <img
-                  loading="lazy"
-                  src={["/agriveda-ai.webp", "/part-rose.webp", "/fin.webp"][i]}
-                  alt={project.name + " application screenshot"}
-                />
-              ) : (
-                <div className="poster">
-                  {<Stethoscope />}
-                  {project.name}
-                </div>
-              )}
-              <span>View project</span>
-            </div>
-            <div className="flex justify-between items-center mt-5">
-              <h3>{project.name}</h3>
-              <Plus />
-            </div>
+    <div>
+      <div className="filters" role="group" aria-label="Project category">
+        {["All", "AI", "Web", "Mobile", "Developer tools"].map((k) => (
+          <button key={k} aria-pressed={k === filter} onClick={() => choose(k)}>
+            {k}{" "}
+            <small>
+              {projects.filter((p) => k === "All" || p.kind === k).length}
+            </small>
           </button>
-          <p>{project.category}</p>
-          <Tags tags={project.stack.slice(0, 3)} />
-          <Links project={project} />
-        </article>
-      ))}
+        ))}
+      </div>
+      <div className="grid md:grid-cols-2 gap-8">
+        {projects.map((project, i) =>
+          filter !== "All" && project.kind !== filter ? null : (
+            <article
+              key={project.name}
+              onPointerMove={(e) => {
+                if (e.pointerType !== "mouse") return;
+                const card = e.currentTarget,
+                  r = card.getBoundingClientRect();
+                card.style.setProperty(
+                  "--tilt",
+                  "rotateX(" +
+                    (0.5 - (e.clientY - r.top) / r.height) * 9 +
+                    "deg) rotateY(" +
+                    ((e.clientX - r.left) / r.width - 0.5) * 12 +
+                    "deg)",
+                );
+              }}
+              onPointerLeave={(e) =>
+                e.currentTarget.style.removeProperty("--tilt")
+              }
+            >
+              <button
+                className="block w-full text-left group"
+                onClick={() => {
+                  set(i);
+                  dialog.current?.showModal();
+                }}
+              >
+                <div className={"art art" + i}>
+                  {project.shot ? (
+                    <img
+                      loading="lazy"
+                      src={project.shot}
+                      alt={project.name + " application screenshot"}
+                    />
+                  ) : (
+                    <Cover index={i} />
+                  )}
+                  <span>View project</span>
+                </div>
+                <div className="flex justify-between items-center mt-5">
+                  <h3>{project.name}</h3>
+                  <Plus />
+                </div>
+              </button>
+              <p>{project.category}</p>
+              <Tags tags={project.stack.slice(0, 3)} />
+              <Links project={project} />
+            </article>
+          ),
+        )}
+      </div>
       <dialog
         ref={dialog}
         aria-labelledby="project"
@@ -337,7 +372,7 @@ function Links({ project: p }: { project: (typeof projects)[number] }) {
       {p.demo ? (
         <a href={p.demo} target="_blank" rel="noreferrer">
           <Globe size={17} />
-          Live demo
+          {p.name === "RXEN" ? "www.rxen.in" : "Live demo"}
         </a>
       ) : (
         <a
@@ -348,6 +383,12 @@ function Links({ project: p }: { project: (typeof projects)[number] }) {
         >
           Request demo
         </a>
+      )}
+      {p.privateRepo && (
+        <span className="flex items-center gap-2">
+          <LockKeyhole size={15} />
+          Private repository
+        </span>
       )}
       {p.repo && (
         <a href={p.repo} target="_blank" rel="noreferrer">

@@ -5,6 +5,8 @@ export const email = "Mohamedmahasufwazeed@gmail.com";
 export const projects = [
   {
     name: "AgriVeda AI",
+    kind: "AI",
+    shot: "/agriveda-ai.webp",
     category: "Agricultural intelligence",
     problem:
       "Crop planning means juggling weather forecasts, planting dates and buyer commitments.",
@@ -15,6 +17,8 @@ export const projects = [
   },
   {
     name: "PART",
+    kind: "Web",
+    shot: "/part-rose.webp",
     category: "Hyperlocal task marketplace",
     problem: "Small paid jobs are hard to find when listings ignore proximity.",
     solution:
@@ -32,6 +36,8 @@ export const projects = [
   },
   {
     name: "FinX",
+    kind: "Web",
+    shot: "/fin.webp",
     category: "B2B milestone payments",
     problem:
       "Buyers and vendors need a shared record of what was delivered and when payments are due.",
@@ -42,12 +48,88 @@ export const projects = [
   },
   {
     name: "RXEN",
+    kind: "Web",
+    shot: "/rxen.webp",
     category: "Healthcare SaaS",
     problem:
       "Prescription writing adds repetitive work to busy clinical visits.",
     solution:
-      "RXEN explores how AI-assisted prescription creation and workflow automation could reduce repetitive steps for clinicians.",
-    stack: ["Applied AI", "Healthcare SaaS"],
+      "RXEN brings pediatric dose calculations, formulation selection and prescription generation into a single workspace for clinicians.",
+    stack: ["Healthcare SaaS", "JavaScript"],
+    demo: "https://www.rxen.in/",
+  },
+  {
+    name: "Enterprise Agent Platform",
+    kind: "AI",
+    category: "Multi-agent workflow orchestration",
+    problem:
+      "Long-running AI tasks need a way to coordinate multiple services and recover when an individual step fails.",
+    solution:
+      "The platform pairs LangGraph agents with Temporal workflows and separate APIs for managing execution and state.",
+    stack: [
+      "LangGraph",
+      "Temporal",
+      "FastAPI",
+      "NestJS",
+      "PostgreSQL",
+      "Kafka",
+    ],
+    repo: github + "/enterprise-agent-platform",
+  },
+  {
+    name: "LoveVerse",
+    kind: "Mobile",
+    category: "Shared 3D spaces for couples",
+    problem:
+      "For long-distance couples, a chat thread can miss the feeling of spending time in the same room.",
+    solution:
+      "LoveVerse creates a shared 3D room on Android with customizable avatars and synchronized interactions.",
+    stack: ["Three.js", "Expo GL", "Android"],
+    repo: github + "/LOVEVERSE-",
+  },
+  {
+    name: "EcoSmart",
+    kind: "AI",
+    category: "Waste collection intelligence",
+    problem:
+      "Fixed collection schedules can miss overflowing bins and send trucks to nearly empty ones.",
+    solution:
+      "EcoSmart explores bin overflow prediction, route planning and environmental reporting for city teams.",
+    stack: ["React", "TypeScript", "Gemini", "Recharts"],
+    privateRepo: true,
+  },
+  {
+    name: "Customer Care AI",
+    kind: "AI",
+    category: "Enterprise support agent orchestration",
+    problem:
+      "Customer support requests need a consistent route from the interface to the agents handling them.",
+    solution:
+      "This project connects a React support interface to a JavaScript agent orchestrator and a PostgreSQL data layer.",
+    stack: ["React", "JavaScript", "PostgreSQL"],
+    repo: github + "/customer-care-enterprise-ai-model",
+  },
+  {
+    name: "Panorama360",
+    kind: "Mobile",
+    category: "360° capture and image stitching",
+    problem:
+      "Creating a panorama on a phone requires consistent overlap between shots and accurate alignment.",
+    solution:
+      "An Android capture planner uses camera and sensor data to guide each shot. A Python service stitches the session into a spherical panorama for the viewer.",
+    stack: ["Kotlin", "CameraX", "OpenCV", "Python", "FastAPI"],
+    repo: github + "/12-SS",
+  },
+  {
+    name: "Azya",
+    kind: "Developer tools",
+    category: "Software development team for the terminal",
+    problem:
+      "Switching between engineering roles can leave gaps in planning and review.",
+    solution:
+      "Azya packages 14 software development roles in a Python command-line tool that also installs as a coding assistant skill.",
+    stack: ["Python", "CLI", "Agent skills"],
+    repo: github + "/azya",
   },
 ];
 export const timeline = [
