@@ -534,7 +534,8 @@ function Work() {
                     <Plus />
                   </div>
                 </button>
-                <p>{project.category}</p>
+                <p className="slideCat">{project.category}</p>
+                <p className="slideDesc">{project.solution}</p>
                 <Tags tags={project.stack.slice(0, 3)} />
                 <Links project={project} />
               </article>
