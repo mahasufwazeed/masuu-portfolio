@@ -450,32 +450,6 @@ dialog::backdrop {
 body:has(dialog[open]) {
   overflow: hidden;
 }
-.entry {
-  padding: 0 0 32px 28px;
-  border-left: 1px solid var(--edge);
-  position: relative;
-}
-.entry:before {
-  content: "";
-  position: absolute;
-  left: -5px;
-  top: 8px;
-  width: 9px;
-  height: 9px;
-  background: var(--blue);
-  border-radius: 50%;
-}
-.entry span {
-  font-size: 14px;
-  color: var(--muted);
-}
-.entry strong {
-  font-weight: 500;
-  color: var(--blue);
-}
-.entry p {
-  margin: 10px 0 0;
-}
 .profile {
   flex-direction: column;
   gap: 9px;

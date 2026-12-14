@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Preview from "./Preview";
+import Circuit from "./Circuit";
 import Sculpture from "./Sculpture";
 import { motion, MotionConfig } from "framer-motion";
 import {
@@ -27,7 +28,7 @@ import {
   ZoomOut,
   Globe,
 } from "lucide-react";
-import { github, linkedin, email, projects, skills, timeline } from "./data";
+import { github, linkedin, email, projects, skills } from "./data";
 
 const profiles = [
   ["GitHub", github, "@mahasufwazeed"],
@@ -592,20 +593,7 @@ export default function Page() {
           ],
           ["skills", "Technical skills", <Skills key="skills" />],
           ["projects", "Featured projects", <Work key="work" />],
-          [
-            "experience",
-            "Experience & activities",
-            <div key="time">
-              {timeline.map(([title, org, date, desc]) => (
-                <div key={title} className="entry">
-                  <span>{date}</span>
-                  <h3>{title}</h3>
-                  <strong>{org}</strong>
-                  <p>{desc}</p>
-                </div>
-              ))}
-            </div>,
-          ],
+          ["experience", "Experience & activities", <Circuit key="time" />],
           [
             "profiles",
             "Coding & social profiles",
@@ -620,7 +608,9 @@ export default function Page() {
             id={String(id)}
             className={
               "wrap section " +
-              (id === "projects" || id === "profiles" ? "wide" : "")
+              (id === "projects" || id === "profiles" || id === "experience"
+                ? "wide"
+                : "")
             }
             initial={{ y: 12 }}
             whileInView={{ y: 0 }}
