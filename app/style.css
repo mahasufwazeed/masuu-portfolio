@@ -992,3 +992,39 @@ article:hover .art {
     transform: none;
   }
 }
+.portraitStage {
+  position: absolute;
+  inset: 0 0 6%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 4%, #000 80%, transparent);
+}
+.portraitStage canvas,
+.portraitStage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  aspect-ratio: auto;
+}
+.portraitStage:has(.rendered) img {
+  visibility: hidden;
+}
+.portraitStage canvas {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.portraitStage canvas.rendered {
+  opacity: 1;
+}
+.light .portraitStage canvas {
+  filter: brightness(0.72) saturate(1.25);
+}
+@media (max-width: 720px) {
+  .portraitStage {
+    bottom: 0;
+  }
+}
