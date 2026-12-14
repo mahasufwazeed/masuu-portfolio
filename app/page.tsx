@@ -28,10 +28,6 @@ import {
   ZoomOut,
   Globe,
   ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
 } from "lucide-react";
 import { github, linkedin, email, projects, skills } from "./data";
 
@@ -226,19 +222,18 @@ function Hero() {
 }
 function Skills() {
   const [active, setActive] = useState(0);
-  const [auto, setAuto] = useState(true);
   const [hovering, setHovering] = useState(false);
   const icons = [CodeXml, Server, Database, BrainCircuit, Cloud];
   const accents = ["#5385ff", "#22c55e", "#a855f7", "#f59e0b", "#06b6d4"];
   const total = skills.length;
 
   useEffect(() => {
-    if (!auto || hovering) return;
+    if (hovering) return;
     const t = setInterval(() => {
       setActive((a) => (a + 1) % total);
     }, 4500);
     return () => clearInterval(t);
-  }, [auto, hovering, total]);
+  }, [hovering, total]);
 
   const tilt = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
@@ -346,32 +341,6 @@ function Skills() {
       </div>
 
       <div className="skillControls">
-        <div className="deckNav">
-          <button
-            type="button"
-            className="deckBtn"
-            aria-label="Previous skill category"
-            onClick={() => setActive((a) => (a - 1 + total) % total)}
-          >
-            <ChevronLeft size={17} />
-          </button>
-          <button
-            type="button"
-            className="deckBtn"
-            aria-label={auto ? "Pause skill slideshow" : "Play skill slideshow"}
-            onClick={() => setAuto((v) => !v)}
-          >
-            {auto ? <Pause size={14} /> : <Play size={14} />}
-          </button>
-          <button
-            type="button"
-            className="deckBtn"
-            aria-label="Next skill category"
-            onClick={() => setActive((a) => (a + 1) % total)}
-          >
-            <ChevronRight size={17} />
-          </button>
-        </div>
         <div className="deckDots" aria-hidden="true">
           {skills.map(([name], i) => (
             <button
@@ -402,9 +371,9 @@ function Work() {
   const [zoom, setZoom] = useState(false);
   const [filter, choose] = useState("All");
   const [slide, setSlide] = useState(0);
-  const [auto, setAuto] = useState(true);
   const [hovering, setHovering] = useState(false);
   const dragX = useRef<number | null>(null);
+  const scrubX = useRef<number | null>(null);
 
   const dialog = useRef<HTMLDialogElement>(null),
     [id, set] = useState(0),
@@ -422,12 +391,12 @@ function Work() {
   };
 
   useEffect(() => {
-    if (!auto || hovering || total <= 1) return;
+    if (hovering || total <= 1) return;
     const t = setInterval(() => {
       if (!dialog.current?.open) setSlide((s) => (s + 1) % total);
     }, 5000);
     return () => clearInterval(t);
-  }, [auto, hovering, total]);
+  }, [hovering, total]);
 
   const relativeOffset = (idx: number) => {
     let diff = idx - active;
@@ -465,7 +434,26 @@ function Work() {
         aria-roledescription="carousel"
         aria-label="Featured projects 3D slideshow"
         onMouseEnter={() => setHovering(true)}
-        onMouseLeave={() => setHovering(false)}
+        onMouseLeave={() => {
+          setHovering(false);
+          scrubX.current = null;
+        }}
+        onPointerMove={(e) => {
+          if (e.pointerType !== "mouse" || total <= 1) return;
+          if ((e.target as HTMLElement).closest("a, button")) {
+            scrubX.current = e.clientX;
+            return;
+          }
+          if (scrubX.current === null) {
+            scrubX.current = e.clientX;
+            return;
+          }
+          const dx = e.clientX - scrubX.current;
+          if (Math.abs(dx) >= 65) {
+            step(dx > 0 ? 1 : -1);
+            scrubX.current = e.clientX;
+          }
+        }}
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") step(-1);
           if (e.key === "ArrowRight") step(1);
@@ -557,32 +545,7 @@ function Work() {
 
       {total > 1 && (
         <div className="stageDeck">
-          <div className="deckNav">
-            <button
-              type="button"
-              className="deckBtn"
-              aria-label="Previous project"
-              onClick={() => step(-1)}
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              className="deckBtn"
-              aria-label={auto ? "Pause slideshow" : "Play slideshow"}
-              onClick={() => setAuto((v) => !v)}
-            >
-              {auto ? <Pause size={15} /> : <Play size={15} />}
-            </button>
-            <button
-              type="button"
-              className="deckBtn"
-              aria-label="Next project"
-              onClick={() => step(1)}
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
+          <span className="deckHint">Move cursor to slide</span>
           <div className="deckDots" role="tablist" aria-label="Select project">
             {items.map(({ project }, idx) => (
               <button
@@ -675,59 +638,6 @@ function Links({ project: p }: { project: (typeof projects)[number] }) {
           Repository
         </a>
       )}
-    </div>
-  );
-}
-function Activity() {
-  const [events, set] = useState<string[]>([]);
-  useEffect(() => {
-    fetch(
-      "https://api.github.com/users/mahasufwazeed/events/public?per_page=100",
-    )
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (Array.isArray(d))
-          set(d.map((e) => e.created_at?.slice(0, 10)).filter(Boolean));
-      })
-      .catch(() => {});
-  }, []);
-  const days = Array.from({ length: 28 }, (_, i) =>
-    new Date(Date.now() - (27 - i) * 86400000).toISOString().slice(0, 10),
-  );
-  const counts = days.map(
-    (day) => events.filter((date) => date === day).length,
-  );
-  const peak = Math.max(...counts);
-  if (!counts.some(Boolean)) return null;
-  return (
-    <div className="activity">
-      <div className="activityHead">
-        <span>GitHub activity · last 28 days (UTC)</span>
-        <span className="activityBadge">{events.length} events</span>
-      </div>
-      <div
-        className="activityBars"
-        role="img"
-        aria-label={days
-          .map((d, i) => d + " " + counts[i] + " events")
-          .join(", ")}
-      >
-        {days.map((d, i) => (
-          <i
-            key={d}
-            data-active={counts[i] > 0 ? "1" : "0"}
-            title={d + " · " + counts[i] + " events"}
-            style={{ height: (counts[i] / peak) * 100 + "%" }}
-          >
-            <em aria-hidden="true">
-              {d.slice(5)} · {counts[i]}
-            </em>
-          </i>
-        ))}
-      </div>
-      <p className="activityNote">
-        Based on the latest {events.length} public events returned by GitHub.
-      </p>
     </div>
   );
 }
@@ -986,10 +896,7 @@ export default function Page() {
           [
             "profiles",
             "Coding & social profiles",
-            <div key="profiles">
-              <Profiles />
-              <Activity />
-            </div>,
+            <Profiles key="profiles" />,
           ],
         ].map(([id, title, content]) => (
           <motion.section

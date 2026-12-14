@@ -54,6 +54,8 @@ function sample(image: HTMLImageElement, width: number) {
   brush.drawImage(image, 0, 0, width, buffer.height);
   const pixels = brush.getImageData(0, 0, width, buffer.height).data;
   const xyz = new Float32Array(width * buffer.height * 3),
+    offset = new Float32Array(width * buffer.height * 3),
+    phase = new Float32Array(width * buffer.height),
     colors = new Uint32Array(width * buffer.height);
   const grid = new Float32Array(161 * 201);
   for (let j = 0; j <= 200; j++)
@@ -77,6 +79,12 @@ function sample(image: HTMLImageElement, width: number) {
     xyz[count * 3 + 1] = y - 196;
     xyz[count * 3 + 2] =
       depth - 65 + (Math.random() - 0.5) * scatter + blue * 0.022;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 200 + Math.random() * 280;
+    offset[count * 3] = Math.cos(angle) * dist;
+    offset[count * 3 + 1] = Math.sin(angle) * dist;
+    offset[count * 3 + 2] = (Math.random() - 0.5) * 360;
+    phase[count] = Math.random() * 0.35;
     colors[count] =
       (255 << 24) |
       (Math.min(255, blue * 1.18) << 16) |
@@ -84,7 +92,7 @@ function sample(image: HTMLImageElement, width: number) {
       pixels[i];
     count++;
   }
-  return { xyz, colors, count };
+  return { xyz, offset, phase, colors, count };
 }
 export default function Sculpture() {
   const ref = useRef<HTMLCanvasElement>(null),
@@ -111,6 +119,7 @@ export default function Sculpture() {
       id = 0,
       last = 0,
       time = 0,
+      introStart = 0,
       dirty = true,
       disposed = false;
     const image = new Image();
@@ -167,12 +176,24 @@ export default function Sculpture() {
         d = Math.sin(s.x);
       rgb.fill(0);
       zbuf.fill(-200);
-      const { xyz, colors, count } = cloud;
+      const { xyz, offset, phase, colors, count } = cloud;
+      if (!introStart) introStart = now;
+      const raw = s.paused ? 1 : Math.min(1, (now - introStart) / 2100);
+      const assembling = raw < 1;
       // Project each 3D point independently. A depth buffer hides occluded points.
       for (let i = 0, j = 0; i < count; i++, j += 3) {
-        const x = xyz[j],
+        let x = xyz[j],
           y = xyz[j + 1],
           z = xyz[j + 2];
+        if (assembling) {
+          const ph = phase[i];
+          const p = Math.min(1, Math.max(0, (raw - ph) / (1 - ph)));
+          const inv = 1 - p;
+          const rem = inv * inv * inv;
+          x += offset[j] * rem;
+          y += offset[j + 1] * rem;
+          z += offset[j + 2] * rem;
+        }
         const h = z * a - x * b,
           depth = h * c + y * d;
         const scale = ((width / 320) * 1200) / (1200 - depth);

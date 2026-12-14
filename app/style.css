@@ -1144,6 +1144,10 @@ article:hover .art {
   min-width: 54px;
   text-align: right;
 }
+.deckHint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
 .skillsShowcase {
   display: flex;
   flex-direction: column;
@@ -1335,7 +1339,7 @@ article:hover .art {
 .skillControls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
 }
 .contactBadge {
@@ -1610,7 +1614,8 @@ article:hover .art {
     border-radius: 20px;
     justify-content: center;
   }
-  .deckCount {
+  .deckCount,
+  .deckHint {
     display: none;
   }
 }
