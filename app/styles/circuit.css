@@ -63,7 +63,8 @@
   color: var(--on-fill);
 }
 .cp0 span,
-.cp4 span {
+.cp4 span,
+.cp5 span {
   top: 88%;
 }
 .cp1 span {

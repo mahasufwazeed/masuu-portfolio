@@ -9,12 +9,14 @@ const nodes = [
   [343, 92],
   [631, 128],
   [558, 392],
+  [372, 392],
 ];
 const pieces = [
   "C 35 392 32 284 143 202",
   "C 205 156 269 92 343 92",
   "C 432 92 410 225 490 225 C 548 225 568 128 631 128",
   "C 724 128 763 215 693 276 C 644 319 612 297 594 345 Q 579 392 558 392",
+  "L 372 392",
   "L 172 392",
 ];
 const route = "M172 392 " + pieces.join(" ");
@@ -44,7 +46,7 @@ export default function Circuit() {
       last = 0,
       seen = false;
 
-    /** Position in the list: 0 at the first entry, 4 at the last. */
+    /** Position in the list: 0 at the first entry, 5 at the last. */
     function wanted() {
       const line = innerHeight * (innerWidth <= 900 ? 0.72 : 0.5);
       const mid = entries.map((e) => {

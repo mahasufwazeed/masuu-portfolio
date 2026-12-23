@@ -24,7 +24,7 @@ export default function Page() {
               <p>
                 I’m a full-stack developer and AI student in Chennai. I start
                 with a practical question, then build the software that answers
-                it. I’m open to full-stack and AI internships.
+                it. I’m open to full-stack and AI jobs.
               </p>
               <div className="actions">
                 <a className="button primary" href="#work">
@@ -76,7 +76,7 @@ export default function Page() {
       </section>
 
       <section id="experience" className="wrap section">
-        <h2>Three internships, one club, two products</h2>
+        <h2>Four internships, one club, two products</h2>
         <Circuit />
       </section>
 
@@ -107,6 +107,11 @@ export default function Page() {
             data structures and algorithms and learning how cloud infrastructure
             keeps applications running.
           </p>
+          <p>
+            Right now I’m a Product Engineering Intern at Twelve Space Studio in
+            Chennai, working on Boring360, a platform for 360° photography and
+            virtual tours.
+          </p>
           <p className="degree">
             <strong>
               B.Tech, Artificial Intelligence and Data Science
@@ -119,7 +124,7 @@ export default function Page() {
 
       <section id="training" className="wrap section ledger">
         {[
-          { title: "Training", list: training },
+          { title: "Training", list: training as typeof events },
           { title: "Hackathons and events", list: events },
         ].map(({ title, list }) => (
           <div key={title}>
@@ -128,7 +133,9 @@ export default function Page() {
               {list.map((t) => (
                 <li key={t.name}>
                   <strong>{t.name}</strong>
-                  <span>{t.by}</span>
+                  <span>
+                    {t.award && <b className="award">{t.award}</b>} {t.by}
+                  </span>
                   <span className="date">{t.date}</span>
                 </li>
               ))}

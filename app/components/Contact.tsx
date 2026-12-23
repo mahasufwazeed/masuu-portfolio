@@ -5,7 +5,7 @@ import { bySlug } from "../data";
 import { email, github, leetcode, linkedin } from "../site";
 import { Brand } from "./icons";
 
-const reasons = ["Internship", "Collaboration", "Project demo", "Something else"];
+const reasons = ["Job opportunity", "Collaboration", "Project demo", "Something else"];
 
 function ChennaiTime() {
   const [time, setTime] = useState("");
@@ -61,7 +61,7 @@ export default function Contact() {
         <div className="contactLead">
           <h2>Have a question that needs software?</h2>
           <p>
-            I’m open to internships in full-stack development and AI, and to
+            I’m open to jobs in full-stack development and AI, and to
             working with early-stage teams. <ChennaiTime />
           </p>
           <div className="address">

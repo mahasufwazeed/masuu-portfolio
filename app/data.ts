@@ -463,7 +463,7 @@ export const stops: Stop[] = [
     role: "Event Coordinator",
     org: "VISTAS AI Club",
     date: "2026",
-    text: "Planned and ran “Gen AI: Start From Scratch” for students, and joined the organizing team for the INSPIREX 2026 hackathon.",
+    text: "Planned and ran “Gen AI: Start From Scratch” for students, and joined the organizing team for the INSPIRE X 2026 hackathon.",
     skills: ["Generative AI"],
   },
   {
@@ -472,6 +472,14 @@ export const stops: Stop[] = [
     org: "FinX and PART",
     date: "Ongoing",
     text: "I work on both sides of a marketplace, from the vendor waiting for approval to the person looking for work nearby. These projects are where I practice turning startup ideas into working software.",
+    skills: [],
+  },
+  {
+    short: "Twelve Space",
+    role: "Product Engineering Intern",
+    org: "Twelve Space Studio",
+    date: "Dec 2026 to now",
+    text: "I’m working on Boring360, a platform for 360° photography and virtual tours. I build product features, improve panorama stitching and image processing, and help with interface design, debugging and performance. I also research competitors and pricing to inform product strategy.",
     skills: [],
   },
 ];
@@ -503,8 +511,13 @@ export const training: { name: string; by: string; date: string; skills?: string
   },
   { name: "Power BI Workshop", by: "OfficeMaster", date: "Jun 2025" },
 ];
-export const events: { name: string; by: string; date: string }[] = [
-  { name: "INSPIREX 2026", by: "Organizing team, VISTAS", date: "Aug to Sep 2026" },
+export const events: { name: string; by: string; date: string; award?: string }[] = [
+  {
+    name: "INSPIRE X Hackathon 2026",
+    award: "3rd prize",
+    by: "Team GENX CODERZ, VISTAS",
+    date: "Aug to Sep 2026",
+  },
   { name: "NexHack 2.0", by: "NexVerse IITM, online round", date: "Sep 2026" },
   { name: "Recursion Chapter 2", by: "technoVIT ’26, VIT Chennai", date: "Sep 2026" },
   { name: "MEDNEXUS ’26", by: "Healthcare AI hackathon, VISTAS", date: "Feb to Mar 2026" },
