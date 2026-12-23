@@ -1,0 +1,129 @@
+.career {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+.trackPanel {
+  position: sticky;
+  top: calc(50svh - 15vw);
+  aspect-ratio: 8 / 5;
+  container-type: inline-size;
+}
+.circuit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.verge {
+  stroke: var(--line);
+}
+.trail {
+  stroke: #6c9bff;
+}
+.node circle:first-child {
+  fill: #0a1429;
+  stroke: #a0abc0;
+  stroke-width: 3;
+}
+.node circle + circle {
+  fill: #edf4ff;
+}
+.node.passed circle:first-child {
+  stroke: #6c9bff;
+}
+.node.passed circle + circle {
+  fill: #6c9bff;
+}
+.checkpoint {
+  position: absolute;
+  translate: -50% -50%;
+  width: 11%;
+  height: 18%;
+  display: grid;
+  place-items: center;
+}
+.checkpoint span {
+  position: absolute;
+  padding: 0.3em 0.6em;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: clamp(12px, 2.2cqw, 17px);
+  font-weight: 620;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.checkpoint:hover span {
+  color: var(--ink);
+}
+.checkpoint[aria-current] span {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+.cp0 span,
+.cp4 span {
+  top: 88%;
+}
+.cp1 span {
+  left: calc(88% + 9px);
+}
+.cp2 span,
+.cp3 span {
+  bottom: 88%;
+}
+.stop {
+  padding-block: 9svh;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 28svh;
+}
+.stop:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.stop:last-child {
+  padding-bottom: 4svh;
+}
+.stop .date {
+  color: var(--muted);
+}
+.stop h3 {
+  margin: 4px 0;
+  font-size: clamp(25px, 2.3vw, 33px);
+  letter-spacing: -0.028em;
+}
+.stop strong {
+  color: var(--link);
+}
+.stop p {
+  margin-top: 14px;
+  color: var(--muted);
+}
+.stop:target h3 {
+  text-decoration: underline 3px var(--signal);
+  text-underline-offset: 7px;
+}
+@media (max-width: 900px) {
+  .career {
+    display: block;
+  }
+  .trackPanel {
+    top: 66px;
+    z-index: 2;
+    margin-inline: calc(-1 * clamp(20px, 6vw, 96px));
+    background: var(--ground);
+    border-bottom: 1px solid var(--line);
+  }
+  .checkpoint {
+    width: 13%;
+  }
+  .stop,
+  .stop:first-child {
+    padding-block: 34px;
+    scroll-margin-top: calc(66px + 62.5vw);
+  }
+  .stop:last-child {
+    padding-bottom: 12px;
+  }
+}

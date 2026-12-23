@@ -1,4 +1,3 @@
-import { useRef, useEffect } from "react";
 import {
   Camera,
   Images,
@@ -11,20 +10,8 @@ import {
   ChevronLeft,
   Copy,
 } from "lucide-react";
-import { projects } from "./data";
+import type { Project } from "../data";
 
-const labels = [
-  "App screenshot",
-  "App screenshot",
-  "Sandbox screenshot",
-  "App screenshot",
-  "Console · sample data",
-  "Mobile UI mockup",
-  "Dashboard · sample data",
-  "Chat · demo state",
-  "Mobile UI mockup",
-  "CLI output",
-];
 function Phones({ love }: { love: boolean }) {
   return (
     <div className={"phones " + (love ? "love" : "pano")}>
@@ -39,7 +26,7 @@ function Phones({ love }: { love: boolean }) {
             i === 0 ? (
               <>
                 <Heart fill="currentColor" className="loveMark" />
-                <h4>LoveVerse</h4>
+                <div className="phoneTitle">LoveVerse</div>
                 <p>Our Little World, Just for Two.</p>
                 <strong>Email Address</strong>
                 <div className="field">your.email@example.com</div>
@@ -55,7 +42,7 @@ function Phones({ love }: { love: boolean }) {
               <>
                 <Heart className="loveMark" fill="currentColor" />
                 <strong>LOVEVERSE</strong>
-                <h4>Connect Your Partner</h4>
+                <div className="phoneTitle">Connect Your Partner</div>
                 <section>
                   1. Profile Label Selection
                   <div className="choices">
@@ -115,7 +102,7 @@ function Phones({ love }: { love: boolean }) {
                 <ChevronLeft />
                 Processing
               </div>
-              <h4>Building your 360° panorama</h4>
+              <div className="phoneTitle">Building your 360° panorama</div>
               <div className="meter">45%</div>
               <section>
                 Stage: Stitching<p>Creating stitch job...</p>
@@ -204,56 +191,58 @@ function Console() {
     </div>
   );
 }
-function DocumentPreview({ file }: { file: string }) {
-  const ref = useRef<HTMLIFrameElement>(null);
-  useEffect(() => {
-    const el = ref.current!,
-      parent = el.parentElement!;
-    const resize = new ResizeObserver(
-      ([e]) =>
-        (el.style.transform = "scale(" + e.contentRect.width / 1400 + ")"),
-    );
-    resize.observe(parent);
-    return () => resize.disconnect();
-  }, []);
+function Benchmark() {
   return (
-    <div className="snapshot">
-      <iframe
-        ref={ref}
-        src={"/previews/" + file + ".html"}
-        title={file + " interface preview"}
-        sandbox=""
-        tabIndex={-1}
-        loading="lazy"
-      />
+    <div className="bench">
+      <strong>Peak memory, 12.5 million records</strong>
+      <div>
+        <span>First version</span>
+        <i className="over">
+          <b>Over 30 GB, crashed</b>
+        </i>
+      </div>
+      <div>
+        <span>Rebuilt</span>
+        <i className="under" />
+        <b>Under 2.5 GB</b>
+      </div>
+      <div className="limit">
+        <span>16 GB laptop</span>
+      </div>
     </div>
   );
 }
+/** The picture of a project. Screenshots are images, mockups are drawn here. */
 export default function Preview({
-  index: i,
+  project: p,
   large = false,
 }: {
-  index: number;
+  project: Project;
   large?: boolean;
 }) {
-  const p = projects[i];
   return (
     <div
-      className={"art art" + i + (large ? " expanded" : "")}
-      aria-hidden="true"
+      className={"art art-" + p.slug + (large ? " expanded" : "")}
+      // Drawn mockups are one picture to a screen reader, not a tiny page.
+      {...(large && !p.shot
+        ? { role: "img", "aria-label": p.name + ": " + p.shotLabel.toLowerCase() }
+        : {})}
     >
       {p.shot ? (
         <div className="screen">
-          <img loading={large ? "eager" : "lazy"} src={p.shot} alt="" />
+          <img
+            loading={large ? "eager" : "lazy"}
+            src={p.shot}
+            alt={large ? p.name + ": " + p.shotLabel.toLowerCase() : ""}
+          />
         </div>
-      ) : i === 5 || i === 8 ? (
-        <Phones love={i === 5} />
-      ) : i === 9 ? (
+      ) : p.kind === "Mobile" ? (
+        <Phones love={p.slug === "loveverse"} />
+      ) : p.slug === "azya" ? (
         <Console />
       ) : (
-        <DocumentPreview file={i === 4 ? "agent" : i === 6 ? "eco" : "care"} />
+        <Benchmark />
       )}
-      <div className="previewNote">{labels[i]}</div>
     </div>
   );
 }
