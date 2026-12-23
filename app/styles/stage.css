@@ -1,0 +1,176 @@
+.stage {
+  position: relative;
+  --bar: 72px;
+}
+.cloud {
+  position: sticky;
+  top: var(--bar);
+  height: calc(100svh - var(--bar));
+  width: 58%;
+  margin-left: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 14%);
+}
+.cloud canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.cloud canvas:active {
+  cursor: grabbing;
+}
+.cloud canvas:focus-visible {
+  outline-offset: -6px;
+}
+/* Shown until WebGL draws its first frame, and for good if it never does. */
+.cloudStill {
+  position: absolute;
+  inset: 5% 8%;
+  background: linear-gradient(#5b93ff, #2b62ff);
+  mask: url(/portrait-points.webp) center / contain no-repeat;
+  mask-mode: luminance;
+  animation: develop 0.5s 1.4s both;
+}
+@keyframes develop {
+  from {
+    opacity: 0;
+  }
+}
+.light .cloudStill {
+  background: #fff;
+}
+.cloud:has(canvas[data-ready]) .cloudStill {
+  display: none;
+}
+.stageText {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--bar) - 100svh);
+  pointer-events: none;
+}
+.hero,
+.step {
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - var(--bar));
+  width: min(100% - 2 * clamp(20px, 6vw, 96px), 1240px);
+  margin-inline: auto;
+  scroll-margin-top: var(--bar);
+}
+.step {
+  min-height: 118svh;
+}
+.panel {
+  pointer-events: auto;
+}
+.hero .panel {
+  padding-block: 32px;
+}
+.hero h1 {
+  font-size: clamp(50px, 7vw, 112px);
+  font-stretch: 125%;
+  font-weight: 830;
+  letter-spacing: -0.048em;
+  line-height: 0.9;
+}
+.hero h1 span {
+  display: block;
+}
+.hero p {
+  max-width: min(31em, 40vw);
+  margin: 32px 0 30px;
+  font-size: clamp(18px, 1.4vw, 21px);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 34px;
+  padding: 8px 0;
+  font-weight: 560;
+}
+.cue svg {
+  color: var(--signal);
+}
+.cue:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.step .panel {
+  width: min(44%, 540px);
+}
+.step h2 {
+  font-size: clamp(31px, 3.5vw, 52px);
+}
+.step p {
+  margin: 10px 0 26px;
+  color: var(--muted);
+}
+.named {
+  display: inline-block;
+  margin-top: 26px;
+  font-size: 21px;
+  font-stretch: 108%;
+  font-weight: 680;
+  text-decoration: underline 2px var(--signal);
+  text-underline-offset: 5px;
+}
+.named:hover {
+  text-decoration-thickness: 4px;
+}
+.stepShot {
+  display: block;
+  width: min(100%, 440px);
+  margin-bottom: 20px;
+}
+
+@media (max-width: 860px) {
+  .stage {
+    --bar: 66px;
+    --view: 46svh;
+  }
+  .cloud {
+    width: 100%;
+    height: var(--view);
+    mask-image: none;
+  }
+  .stageText {
+    margin-top: calc(-1 * var(--view));
+  }
+  .hero p {
+    max-width: 31em;
+  }
+  .hero,
+  .step {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding-top: var(--view);
+  }
+  .step {
+    padding-top: 78svh;
+  }
+  .hero .panel,
+  .step .panel {
+    width: 100%;
+    padding: 20px clamp(20px, 6vw, 96px) 40px;
+    background: var(--ground);
+  }
+  .step .panel {
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+  .hero h1 {
+    font-size: clamp(42px, 13.4vw, 92px);
+  }
+  .hero p {
+    margin: 20px 0 22px;
+  }
+  .cue {
+    margin-top: 20px;
+  }
+}
