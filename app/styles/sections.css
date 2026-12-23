@@ -595,3 +595,12 @@
   color: var(--muted);
   font-size: 19px;
 }
+
+/* A prize, in the list of hackathons and events. */
+.ledger li .award {
+  margin-right: 8px;
+  color: var(--ink);
+  font-weight: 680;
+  text-decoration: underline 2px var(--signal);
+  text-underline-offset: 5px;
+}
